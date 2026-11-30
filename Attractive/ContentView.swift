@@ -34,14 +34,6 @@ struct ContentView: View {
                 }
             }
             .animation(.easeOut(duration: 0.35), value: settings.hasSeenIntro)
-            // Parameter panel: a docked inspector on iPad (regular width), an
-            // automatic sheet on iPhone (compact width) — SwiftUI adapts it for us.
-            // Never alongside the Duo split, which already shows Tune.
-            .inspector(isPresented: inspectorPresented) {
-                ParameterPanel(settings: settings)
-                    .inspectorColumnWidth(min: 280, ideal: 340, max: 460)
-                    .presentationDetents([.medium, .large])
-            }
             .sheet(item: $activeSheet) { sheet in
                 switch sheet {
                 case .picker:    AttractorPickerSheet(settings: settings)
@@ -52,14 +44,6 @@ struct ContentView: View {
                         .presentationDetents([.medium, .large])
                 }
             }
-    }
-
-    /// The Tune inspector's presentation, held closed while the Duo split is
-    /// up so its Tune pane and the inspector can't show at once, whatever
-    /// order the fold and the Tune button change in.
-    private var inspectorPresented: Binding<Bool> {
-        Binding(get: { inspectorVisible && !foldActive },
-                set: { inspectorVisible = $0 })
     }
 
     @ViewBuilder
@@ -74,6 +58,17 @@ struct ContentView: View {
             }
         } else {
             standardLayout
+                // Parameter panel: a docked inspector on iPad (regular width),
+                // an automatic sheet on iPhone (compact width) — SwiftUI adapts
+                // it for us. Attached here, not to the root, so the Duo split
+                // (which shows Tune itself) has no inspector at all: a restored
+                // scene brings the inspector column back whatever `isPresented`
+                // says, and beside the split that showed Tune twice.
+                .inspector(isPresented: $inspectorVisible) {
+                    ParameterPanel(settings: settings)
+                        .inspectorColumnWidth(min: 280, ideal: 340, max: 460)
+                        .presentationDetents([.medium, .large])
+                }
         }
     }
 

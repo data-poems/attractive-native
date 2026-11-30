@@ -30,8 +30,9 @@ layout. The code is in
 - **No fold padding:** the arrangement keeps both panes off the fold, so the
   panes add no padding of their own. (A `foldClearance()` modifier did until
   29 November; see the record for why it went.)
-- **Tune once:** the Tune inspector is held closed while the split is up, and
-  bending the hinge closes it and the Math sheet.
+- **Tune once:** the Tune inspector is attached to the original layout only,
+  so the split has none (a restored scene can bring an inspector column back
+  whatever `isPresented` says). Bending the hinge closes it and the Math sheet.
 - **Fold to turn:** off by default and stored per device (`duo.hingeTurnsView`).
   When on, `onHingeChange` turns the 3D view two degrees for every degree the
   hinge moves while `status == .partiallyOpen`. The turn adds to drag
