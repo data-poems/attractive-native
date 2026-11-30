@@ -10,7 +10,9 @@ Strangely Attractive (main at e317fa0, the source of the live 1.1.0):
    under a squeezed attractor, and a full "Tune Lorenz" inspector column on
    the right.
 
-Both were frames from an app that had stopped drawing. The fix is in
+The black stage was a frame from an app that had stopped drawing. Tune twice
+has two causes: the same hang, and an inspector column brought back by scene
+restoration (found on 30 November, below). The fix is in
 [`DuoLayout.swift`](../Attractive/DuoLayout.swift) and
 [`ContentView.swift`](../Attractive/ContentView.swift).
 
@@ -52,9 +54,23 @@ about 99% CPU for 40 minutes, the main thread inside the Tune inspector's
   out its Tune column, when the main thread stuck.
 
 That reading of the two sweep frames is inferred. Only the rotation hang was
-reproduced here, and the doubled-Tune frame itself wasn't seen again. The 14
-November App Review notes record the same picture once ("the Tune inspector
-beside a stacked split").
+reproduced here. The 14 November App Review notes record the same picture once
+("the Tune inspector beside a stacked split").
+
+### Tune twice from a restored scene (30 November)
+
+With the first fix (eaac68b) built in, the coordinating Duo session still saw
+Tune twice on the long-used sweep simulator, launched straight into book pose.
+The app drew and wasn't hung (about 19% CPU). The split was stacked into about
+64% of the width beside a 340 pt "Tune Lorenz" column, which is the
+inspector's ideal width.
+
+Reproduced on the fresh simulator: open flat, tap Tune, press Home (the scene
+saves its state), quit, bend to book, launch. The restored scene brings the
+inspector's column back whatever `isPresented` says. With the inspector
+attached at the root, its column sat beside the split. Holding `isPresented`
+false didn't help, because SwiftUI never saw the inspector as shown, so it
+never hid it. Main has the same root inspector.
 
 **App Review, a hypothesis:** 1.1.0 (16) was rejected on 14 November for
 "crashed on launch", with no log. A main-thread hang at launch on a real Duo
@@ -72,10 +88,10 @@ live on 16 November.
   the telemetry overlay. The arrangement already keeps both panes off the
   fold, and the 13 November checks found it added no padding in any settled
   pose. It only ever applied mid-transition, which is where it looped.
-- **Tune once.** The inspector's presentation is `inspectorVisible && !foldActive`,
-  so the inspector can't sit beside the split's Tune pane whatever order the
-  fold and the Tune button change in. Bending the hinge still closes the
-  inspector and the Math sheet.
+- **Tune once.** The Tune inspector is attached to the original layout only,
+  not the root, so the split has no inspector to restore or show. Bending the
+  hinge still closes the inspector and the Math sheet. Fold detection now
+  reads the whole window rather than the inspector's content column.
 
 ## Checks (Xcode 27.2, iOS 27.2 Duo simulator, Debug build)
 
@@ -97,18 +113,32 @@ Poses set with the desktop app's iOS Simulator tool (`set_posture`,
 | Flat with Tune open, bend to book | | Inspector closes, split shows Tune once |
 | Book back to flat, then closed | | Full screen, then outer; inspector stays closed |
 | Folded outer, tap Tune | Sheet | Sheet |
+| Tune open flat, Home, quit, launch in book | Inspector column beside a stacked split (eaac68b; the sweep's frame on main matches) | Split on the fold, Tune once |
+| Same saved scene, launch open flat | | Restored inspector beside the full-screen attractor; one tap on Tune closes it |
+| Restored book launch, then open flat | | Full screen, inspector closed |
 
 ![Before and after, by pose](iphone-duo-20261129/before-after.jpg)
 
 ![Tune shows once](iphone-duo-20261129/tune-once.jpg)
+
+![Launched in book over a saved scene with Tune open](iphone-duo-20261129/restored-book.jpg)
+
+The rows from "Flat, tap Tune" onward were checked with eaac68b on 29
+November. On 30 November the follow-up build passed the restored-scene rows,
+laptop to book, flat with Tune bent to book and back, and the outer screen
+with its Tune sheet.
 
 ## Limits
 
 - **Simulator only.** Not run on a phone. The hang depends on layout timing,
   so a device may reach it by other paths too. The fix removes the loop
   rather than the path.
-- **The doubled-Tune frame** wasn't reproduced. Its explanation above is
-  inferred from the sweep process's stack.
+- **The frozen doubled-Tune frame** (from the hang) wasn't reproduced. Its
+  explanation is inferred from the sweep process's stack. The restored-scene
+  version was reproduced and fixed.
+- **Restored inspector when open flat:** a launch over a scene saved with
+  Tune open still shows the inspector, as before. That's Tune once, and the
+  Tune button closes it. iPad likely does the same; not checked.
 - **Outer-screen bar (unchanged, cosmetic):** on the folded outer screen the
   bar's background stops at the safe area, short of the camera column on the
   right and above the home indicator, as it did before.
@@ -120,5 +150,6 @@ Poses set with the desktop app's iOS Simulator tool (`set_posture`,
 
 ## Rollback
 
-Revert the commit. It touches `DuoLayout.swift`, `ContentView.swift`, comments
-in `scripts/capture-duo.sh`, and these docs.
+Revert both commits: eaac68b (PR 13) and the follow-up that keeps the
+inspector out of the split. Together they touch `DuoLayout.swift`,
+`ContentView.swift`, comments in `scripts/capture-duo.sh`, and these docs.
