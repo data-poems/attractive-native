@@ -5,11 +5,13 @@ private let duoLog = Logger(subsystem: "com.lukesteuber.attractive", category: "
 
 // iPhone Duo support (iOS 27.1+).
 //
-// On the Duo's inner display the attractor and its controls sit in a system
-// `ArrangementView` split that follows the fold: side by side when the phone
-// is folded like a book, attractor on top and controls below when it stands
-// like a laptop. Everywhere else (other iPhones, iPad, the Duo's outer display,
-// iOS before 27.1) ContentView keeps its original layout.
+// While the Duo's hinge is bent, the attractor and its controls sit in a
+// system `ArrangementView` split that follows the fold: side by side when the
+// phone is folded like a book, attractor on top and controls below when it
+// stands like a laptop. Everywhere else ContentView keeps its original
+// full-screen layout: the Duo open flat or closed, other iPhones, iPad, and
+// iOS before 27.1. Flat, the inner display is one screen, so the attractor
+// fills it.
 //
 // Layout decisions use the fold's reserved region, as Apple asks; the hinge
 // angle drives only the optional "fold to turn" effect.
@@ -17,76 +19,37 @@ private let duoLog = Logger(subsystem: "com.lukesteuber.attractive", category: "
 // MARK: - Fold detection
 
 extension View {
-    /// Reports whether this view's display has a fold (a `.division` reserved
-    /// region, active or not). Only the Duo's inner display has one; the outer
-    /// display, other iPhones and iPads report `false`. Before iOS 27.1 this
-    /// never fires and the binding keeps its initial `false`.
+    /// Reports whether an active fold runs across this view's display: a
+    /// `.division` reserved region with `isActive`, which the Duo's inner
+    /// display reports only while the hinge is bent (book or laptop pose).
+    /// Open flat, the region is still listed but inactive, so this is `false`,
+    /// as it is on the outer display, other iPhones and iPads. Before iOS 27.1
+    /// this never fires and the binding keeps its initial `false`.
     @ViewBuilder
-    func detectsFold(_ hasFold: Binding<Bool>) -> some View {
+    func detectsActiveFold(_ foldActive: Binding<Bool>) -> some View {
         if #available(iOS 27.1, *) {
             onGeometryChange(for: Bool.self) { proxy in
-                !proxy.reservedRegions(kind: .division, options: .includeInactive).isEmpty
+                proxy.reservedRegions(kind: .division).contains { $0.isActive }
             } action: {
-                duoLog.debug("fold present \($0, privacy: .public)")
-                hasFold.wrappedValue = $0
+                duoLog.debug("fold active \($0, privacy: .public)")
+                foldActive.wrappedValue = $0
             }
         } else {
             self
         }
     }
-
-    /// Pads this view so its content stays clear of an active fold that runs
-    /// through it. A no-op when no fold crosses the view (the usual case
-    /// inside an arrangement pane, which the system already keeps off the
-    /// fold) and before iOS 27.1.
-    func foldClearance() -> some View {
-        modifier(FoldClearance())
-    }
-}
-
-private struct FoldClearance: ViewModifier {
-    @State private var insets = EdgeInsets()
-
-    func body(content: Content) -> some View {
-        if #available(iOS 27.1, *) {
-            content
-                .padding(insets)
-                .onGeometryChange(for: EdgeInsets.self) { proxy in
-                    Self.insets(for: proxy.reservedRegions(kind: .division),
-                                in: CGRect(origin: .zero, size: proxy.size))
-                } action: { insets = $0 }
-        } else {
-            content
-        }
-    }
-
-    /// For each fold crossing `bounds`, give up the narrower side: a vertical
-    /// fold (book pose) left of centre pads the leading edge past it, right of
-    /// centre pads the trailing edge; a horizontal fold (laptop pose) pads top
-    /// or bottom the same way. Region frames are already in local coordinates
-    /// and include Apple's margins.
-    @available(iOS 27.1, *)
-    static func insets(for regions: [ReservedRegion], in bounds: CGRect) -> EdgeInsets {
-        var e = EdgeInsets()
-        for r in regions where r.isActive {
-            let f = r.frame.intersection(bounds)
-            guard !f.isNull, f.width > 0, f.height > 0 else { continue }
-            if r.frame.height > r.frame.width {
-                if f.midX < bounds.midX { e.leading = max(e.leading, f.maxX - bounds.minX) }
-                else { e.trailing = max(e.trailing, bounds.maxX - f.minX) }
-            } else {
-                if f.midY < bounds.midY { e.top = max(e.top, f.maxY - bounds.minY) }
-                else { e.bottom = max(e.bottom, bounds.maxY - f.minY) }
-            }
-        }
-        return e
-    }
 }
 
 // MARK: - Split layout
 
-/// The Duo inner-display layout: attractor in the primary pane, Tune / Math
-/// and the control bar in the secondary pane.
+/// The Duo layout while the hinge is bent: attractor in the primary pane,
+/// Tune / Math and the control bar in the secondary pane.
+///
+/// The panes take no fold padding of their own: the arrangement keeps both off
+/// the fold. Don't pad a pane from its reserved regions either. Mid-rotation
+/// (laptop to book) the old arrangement straddles the new fold for a moment;
+/// padding that changes the pane's size changes the region it measures, the
+/// two never settled, and the app hung on the main thread (2026-11-29).
 @available(iOS 27.1, *)
 struct DuoSplitLayout<Stage: View>: View {
     @Bindable var settings: AttractiveSettings
@@ -175,7 +138,6 @@ private struct DuoControlPane: View {
             bar
         }
         .background(Color.black.ignoresSafeArea())
-        .foldClearance()
         .preferredColorScheme(.dark)
     }
 
