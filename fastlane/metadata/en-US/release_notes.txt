@@ -1,4 +1,4 @@
-On iPhone Duo, the attractor and its controls now share the screen, split along the fold.
-Tune and Math sit beside the attractor, or below it when the phone stands like a laptop.
-New on iPhone Duo: Fold to turn, which turns the 3D view as you move the hinge.
-The equations in Math show again.
+Strangely Attractive 1.1.1 fixes the iPhone Duo.
+Turning the open phone from laptop to book no longer freezes the app.
+Opened flat, the attractor fills the inner screen; the split along the fold appears only while the phone is bent.
+Tune shows once, never twice.
