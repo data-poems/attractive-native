@@ -15,19 +15,20 @@ struct ContentView: View {
     @State private var hud = PhaseHUDModel()
     @State private var activeSheet: ActiveSheet?
     @State private var inspectorVisible = false
-    /// True on the iPhone Duo's inner display (it has a fold). Drives the
-    /// split layout in `DuoLayout.swift`; false everywhere else.
-    @State private var hasFold = false
+    /// True while the iPhone Duo's hinge is bent (book or laptop pose), when an
+    /// active fold crosses the inner display. Drives the split layout in
+    /// `DuoLayout.swift`; false open flat, closed, and on every other device.
+    @State private var foldActive = false
     /// Extra yaw for the 3D view from the optional Duo "fold to turn" input.
     @State private var hingeYaw: Double = 0
 
     var body: some View {
         rootLayout
-            .detectsFold($hasFold)
-            .onChange(of: hasFold) { _, fold in
+            .detectsActiveFold($foldActive)
+            .onChange(of: foldActive) { _, active in
                 // The split shows Tune and Math itself, so close the inspector
-                // and the Math sheet when the Duo opens onto its inner display.
-                if fold {
+                // and the Math sheet when the Duo's hinge bends.
+                if active {
                     inspectorVisible = false
                     if activeSheet == .equations { activeSheet = nil }
                 }
@@ -35,7 +36,8 @@ struct ContentView: View {
             .animation(.easeOut(duration: 0.35), value: settings.hasSeenIntro)
             // Parameter panel: a docked inspector on iPad (regular width), an
             // automatic sheet on iPhone (compact width) — SwiftUI adapts it for us.
-            .inspector(isPresented: $inspectorVisible) {
+            // Never alongside the Duo split, which already shows Tune.
+            .inspector(isPresented: inspectorPresented) {
                 ParameterPanel(settings: settings)
                     .inspectorColumnWidth(min: 280, ideal: 340, max: 460)
                     .presentationDetents([.medium, .large])
@@ -52,9 +54,17 @@ struct ContentView: View {
             }
     }
 
+    /// The Tune inspector's presentation, held closed while the Duo split is
+    /// up so its Tune pane and the inspector can't show at once, whatever
+    /// order the fold and the Tune button change in.
+    private var inspectorPresented: Binding<Bool> {
+        Binding(get: { inspectorVisible && !foldActive },
+                set: { inspectorVisible = $0 })
+    }
+
     @ViewBuilder
     private var rootLayout: some View {
-        if #available(iOS 27.1, *), hasFold {
+        if #available(iOS 27.1, *), foldActive {
             ZStack {
                 DuoSplitLayout(settings: settings, hingeYaw: $hingeYaw,
                                present: present) {
@@ -145,7 +155,6 @@ struct ContentView: View {
                 }
                 .padding(.top, 60)
                 .padding(.horizontal, 16)
-                .foldClearance()
                 .allowsHitTesting(false)
             }
         }
