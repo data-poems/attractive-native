@@ -1,29 +1,37 @@
 # iPhone Duo layout, 13 November 2026
 
-On the iPhone Duo's inner display (iOS 27.1 and later), the attractor and its
-controls share a system `ArrangementView` split that follows the fold. Every
-other device keeps the original layout. The code is in
+> **Changed 29 November 2026** ([record](iphone-duo-20261129.md)): the split
+> now shows only while the hinge is bent (book or laptop pose). Open flat, the
+> inner display gets the original full-screen layout. Fold clearance is gone:
+> mid-rotation it could loop and hang the app. The description below is
+> current; the simulator checks further down are from 13 November.
+
+While the iPhone Duo's hinge is bent (iOS 27.1 and later), the attractor and
+its controls share a system `ArrangementView` split that follows the fold.
+Open flat, closed, and on every other device, the app keeps its original
+layout. The code is in
 [`Attractive/DuoLayout.swift`](../Attractive/DuoLayout.swift).
 
 ## What it does
 
-- **Choosing the layout:** `detectsFold` asks the root view for
-  `.division` reserved regions, inactive ones included. Only the Duo's inner
-  display has one, so it alone gets the split. The outer display, other
-  iPhones, iPads and iOS before 27.1 get the original full-screen canvas with
-  the bottom control bar.
+- **Choosing the layout:** `detectsActiveFold` asks the root view for
+  `.division` reserved regions and counts only active ones. The Duo's inner
+  display reports an active fold while the hinge is bent, so book and laptop
+  poses get the split. Open flat the region is listed but inactive, so the
+  inner display gets the original full-screen canvas with the bottom control
+  bar, as do the outer display, other iPhones, iPads and iOS before 27.1.
 - **The split:** `ArrangementView` with `.arrangementViewStyle(.split)`. The
   primary pane holds the attractor and its telemetry overlay. The secondary
   pane holds Tune and Math on a segmented control (they were the Tune
   inspector and the Math sheet), the Fold to turn toggle, and Attractor,
   Learn, 2D/3D and Style. The system places the panes: side by side when the
-  phone is folded like a book, attractor on top when it stands like a laptop,
-  side by side when it's flat open in landscape. Nothing in the app picks the
-  direction.
-- **Fold clearance:** `foldClearance()` pads the control pane and the
-  telemetry overlay away from an active fold that crosses them. Inside the
-  panes the system already keeps content off the fold, so in practice it adds
-  no padding.
+  phone is folded like a book, attractor on top when it stands like a laptop.
+  Nothing in the app picks the direction.
+- **No fold padding:** the arrangement keeps both panes off the fold, so the
+  panes add no padding of their own. (A `foldClearance()` modifier did until
+  29 November; see the record for why it went.)
+- **Tune once:** the Tune inspector is held closed while the split is up, and
+  bending the hinge closes it and the Math sheet.
 - **Fold to turn:** off by default and stored per device (`duo.hingeTurnsView`).
   When on, `onHingeChange` turns the 3D view two degrees for every degree the
   hinge moves while `status == .partiallyOpen`. The turn adds to drag
