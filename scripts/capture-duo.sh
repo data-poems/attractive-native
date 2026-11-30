@@ -7,13 +7,15 @@
 # - outer: the folded phone's cover display (simctl --display=1), 1398x2034.
 # - inner: the open phone's main display (simctl --display=LCD-1), 2007x2853
 #   in portrait or 2853x2007 in landscape. Unfold the simulator in Device Hub
-#   first; the script refuses to run while LCD-1 is inactive.
+#   first; the script refuses to run while LCD-1 is inactive. Open flat, the
+#   app shows its full-screen layout; partly open (book or laptop pose) it
+#   shows the split with the control pane.
 #
 # Each screen is picked with launch arguments, which land in the app's
 # UserDefaults argument domain (no app code reads them specially):
 #   attractorRaw, viewModeRaw, hue, sensitiveDependence, showLyapunov,
 #   hasSeenIntro (skips the intro tour) and duo.panel (Tune or Math in the
-#   inner display's control pane).
+#   split's control pane, book or laptop pose only).
 #
 # Every capture is checked for size and for a blank or black frame, and that
 # the app is still running; then its alpha channel is flattened onto white.
@@ -103,11 +105,12 @@ capture() {
 }
 
 # The screens. Every look setting is passed each time, so earlier runs can't
-# leak in. Same arguments on both displays; duo.panel only shows on the inner
-# display's control pane.
+# leak in. Same arguments on both displays; duo.panel only shows in the split's
+# control pane (inner display, book or laptop pose).
 #   1. Lorenz in 3D with the default look.
 #   2. Chen in 3D with both chaos lenses (separation and Lyapunov readout).
-#   3. Thomas in 2D, orange; the inner pane shows Math (its equations).
+#   3. Thomas in 2D, orange; in the split the control pane shows Math (its
+#      equations).
 capture 01-lorenz-3d     -attractorRaw lorenz -viewModeRaw scene3D -didMigrateViewModeTo3D YES \
                          -hue 0.55 -glow YES -zoom 1.0 \
                          -sensitiveDependence NO -showLyapunov NO -duo.panel Tune
