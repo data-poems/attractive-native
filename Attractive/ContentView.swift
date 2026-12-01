@@ -21,6 +21,11 @@ struct ContentView: View {
     @State private var foldActive = false
     /// Extra yaw for the 3D view from the optional Duo "fold to turn" input.
     @State private var hingeYaw: Double = 0
+    /// Trailing minus leading safe-area inset of the window. Non-zero only when
+    /// the system reserves one side, as the folded iPhone Duo's front screen
+    /// does for its camera column (about 84 pt on the right). Zero on other
+    /// iPhones (portrait, or landscape with matching sides) and on iPad.
+    @State private var sideInset: CGFloat = 0
 
     var body: some View {
         rootLayout
@@ -52,12 +57,17 @@ struct ContentView: View {
             ZStack {
                 DuoSplitLayout(settings: settings, hingeYaw: $hingeYaw,
                                present: present) {
-                    stage
+                    stage()
                 }
                 introLayer
             }
         } else {
             standardLayout
+                .onGeometryChange(for: CGFloat.self) { proxy in
+                    proxy.safeAreaInsets.trailing - proxy.safeAreaInsets.leading
+                } action: {
+                    sideInset = $0
+                }
                 // Parameter panel: a docked inspector on iPad (regular width),
                 // an automatic sheet on iPhone (compact width) — SwiftUI adapts
                 // it for us. Attached here, not to the root, so the Duo split
@@ -75,7 +85,7 @@ struct ContentView: View {
     /// The original layout: canvas edge to edge, control bar along the bottom.
     private var standardLayout: some View {
         ZStack {
-            stage
+            stage(sideInset: sideInset)
 
             // Layer 3 — bottom control bar.
             VStack {
@@ -98,7 +108,13 @@ struct ContentView: View {
     }
 
     /// The attractor (2D canvas or 3D phase space) plus its telemetry HUD.
-    private var stage: some View {
+    ///
+    /// `sideInset` is the window's one-sided safe-area inset (see the state of
+    /// the same name). The canvas still fills the screen, but it overhangs the
+    /// opposite edge by the same amount, so its middle, where the attractor is
+    /// drawn, is the middle of the safe width, over the control bar. Without
+    /// that the attractor sat 42 pt right of the bar on the Duo's front screen.
+    private func stage(sideInset: CGFloat = 0) -> some View {
         ZStack {
             // Layer 1 — edge-to-edge attractor canvas.
             GeometryReader { geo in
@@ -130,6 +146,8 @@ struct ContentView: View {
                     }
                 }
             }
+            .padding(.leading, -max(sideInset, 0))
+            .padding(.trailing, -max(-sideInset, 0))
             .ignoresSafeArea()
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(settings.attractor.displayName) attractor")
@@ -210,6 +228,10 @@ struct ContentView: View {
                 .overlay(alignment: .top) {
                     Rectangle().fill(Color.white.opacity(0.1)).frame(height: 1)
                 }
+                // Beside a one-sided inset (the Duo's camera column) the bar's
+                // background runs to the screen edge; the buttons stay in the
+                // safe width. Stopping short left a strip of canvas beside it.
+                .ignoresSafeArea(.container, edges: sideInset == 0 ? [] : .horizontal)
         }
     }
 
