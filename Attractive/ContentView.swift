@@ -85,13 +85,19 @@ struct ContentView: View {
     /// The original layout: canvas edge to edge, control bar along the bottom.
     private var standardLayout: some View {
         ZStack {
-            stage(sideInset: sideInset)
+            stage()
 
-            // Layer 3 — bottom control bar.
+            // Layer 3 — bottom control bar. It reaches the bottom edge of the
+            // screen on every device. Beside a one-sided inset (the iPhone
+            // Duo's front screen reserves a column down the right for its
+            // corner camera) it also runs the full width, so the bar and the
+            // attractor share the middle of the whole screen. The camera sits
+            // in the top corner, well clear of the bar.
             VStack {
                 Spacer()
                 controlBar
             }
+            .ignoresSafeArea(.container, edges: sideInset == 0 ? .bottom : [.bottom, .horizontal])
 
             introLayer
         }
@@ -108,13 +114,8 @@ struct ContentView: View {
     }
 
     /// The attractor (2D canvas or 3D phase space) plus its telemetry HUD.
-    ///
-    /// `sideInset` is the window's one-sided safe-area inset (see the state of
-    /// the same name). The canvas still fills the screen, but it overhangs the
-    /// opposite edge by the same amount, so its middle, where the attractor is
-    /// drawn, is the middle of the safe width, over the control bar. Without
-    /// that the attractor sat 42 pt right of the bar on the Duo's front screen.
-    private func stage(sideInset: CGFloat = 0) -> some View {
+    /// The canvas fills the whole screen and the attractor sits in its middle.
+    private func stage() -> some View {
         ZStack {
             // Layer 1 — edge-to-edge attractor canvas.
             GeometryReader { geo in
@@ -146,8 +147,6 @@ struct ContentView: View {
                     }
                 }
             }
-            .padding(.leading, -max(sideInset, 0))
-            .padding(.trailing, -max(-sideInset, 0))
             .ignoresSafeArea()
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(settings.attractor.displayName) attractor")
@@ -220,7 +219,9 @@ struct ContentView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 10)
-        .padding(.bottom, 12)
+        // The bar ignores the bottom safe area; this keeps the labels just
+        // above the home indicator instead of a 34 pt band below them.
+        .padding(.bottom, 18)
         .frame(maxWidth: .infinity)
         .background {
             Rectangle()
@@ -228,11 +229,6 @@ struct ContentView: View {
                 .overlay(alignment: .top) {
                     Rectangle().fill(Color.white.opacity(0.1)).frame(height: 1)
                 }
-                // The bar's background runs down to the bottom edge of the
-                // screen, so no strip of canvas shows under it; the buttons
-                // stay above the bottom safe area. Beside a one-sided inset
-                // (the Duo's camera column) it also runs to the side edges,
-                // while the buttons stay in the safe width.
                 .ignoresSafeArea(.container, edges: sideInset == 0 ? .bottom : [.bottom, .horizontal])
         }
     }
