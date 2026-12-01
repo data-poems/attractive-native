@@ -228,10 +228,12 @@ struct ContentView: View {
                 .overlay(alignment: .top) {
                     Rectangle().fill(Color.white.opacity(0.1)).frame(height: 1)
                 }
-                // Beside a one-sided inset (the Duo's camera column) the bar's
-                // background runs to the screen edge; the buttons stay in the
-                // safe width. Stopping short left a strip of canvas beside it.
-                .ignoresSafeArea(.container, edges: sideInset == 0 ? [] : .horizontal)
+                // The bar's background runs down to the bottom edge of the
+                // screen, so no strip of canvas shows under it; the buttons
+                // stay above the bottom safe area. Beside a one-sided inset
+                // (the Duo's camera column) it also runs to the side edges,
+                // while the buttons stay in the safe width.
+                .ignoresSafeArea(.container, edges: sideInset == 0 ? .bottom : [.bottom, .horizontal])
         }
     }
 
