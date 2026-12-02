@@ -142,7 +142,7 @@ public enum LessonRegistry {
         steps: [
             LessonStep(id: 0,
                 title: "One loop",
-                body: "Start with a single clean loop. We will raise the fold threshold c step by step and watch the orbit complicate.",
+                body: "Start with a single clean loop. Raise the fold threshold c step by step and watch the orbit complicate.",
                 preset: LessonPreset(attractor: .rossler, parameters: [.p3: 4.0], viewMode: .scene3D)),
             LessonStep(id: 1,
                 title: "The loop doubles",

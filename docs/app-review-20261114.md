@@ -7,7 +7,7 @@ Rejected 16:31 PST under **Guideline 2.1, App Completeness**, in an
 automated message: "The app crashed on launch." It asks for testing on
 physical devices running the latest OS. No crash log was attached.
 
-## What I checked (napoleon, 2026-11-14 evening)
+## What I checked (2026-11-14 evening)
 
 | Check | Result |
 |---|---|
@@ -100,8 +100,7 @@ rejected the same way, ask Apple for the crash log and device model.
 ## Outcome, 14 November 2026 (night)
 
 Build 1.1.0 (17) was signed and uploaded at 21:49 PST (delivery
-`9291ea3d-bbf2-4f11-8fb3-08a38347eeb8`, script
-`~/workspace/duo-release-20261114/sign/strangely-attractive-1.1.0-17.sh`),
+`9291ea3d-bbf2-4f11-8fb3-08a38347eeb8`),
 attached to 1.1.0 and resubmitted on the same submission. The version is
 Waiting for Review, manual release.
 

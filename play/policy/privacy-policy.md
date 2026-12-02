@@ -2,11 +2,11 @@
 
 Effective November 12, 2026
 
-Strangely Attractive (also titled Attractive) is a strange-attractor visualization app by Luke Steuber. This policy covers the iPhone and iPad app, its Home Screen widgets, and the Android app.
+Strangely Attractive (also titled Attractive) is a strange-attractor visualization app. This policy covers the iPhone and iPad app, its Home Screen widgets, and the Android app.
 
 ## Short version
 
-The apps need no account. They collect no personal information. They contain no advertising, analytics, crash-reporting, or tracking SDKs. Visualization stays on your device. The developer does not receive your settings or activity.
+The apps need no account. They collect no personal information. They contain no advertising, analytics, crash-reporting, or tracking SDKs. Visualization stays on your device. I do not receive your settings or activity.
 
 ## Data collection
 

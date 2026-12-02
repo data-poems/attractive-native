@@ -15,7 +15,8 @@ This is the same pattern as Cube / Jankify, not Capacitor.
 ## Prepare offline web assets
 
 `attractive-web` is a checkout of the separate `lukeslp/attractive-web`
-repository (branch `master`). The [root README](../README.md#build-the-android-app)
+repository at revision `92780b8`, on `claude/play-fixes-20261112`.
+The [root README](../README.md#build-the-android-app)
 explains how to obtain it and why the public `data-poems/attractive` repository
 is not a drop-in replacement.
 
@@ -27,15 +28,24 @@ git clone https://github.com/lukeslp/attractive-web.git attractive-web
 git -C attractive-web checkout claude/play-fixes-20261112
 scripts/vendor-web-libs.sh   # three / rough / katex into attractive-web/vendor/
 
-# Each build: rewrite CDN tags into android/web
-../scripts/prepare-android-web.sh
+# Each build, from the repository root: rewrite CDN tags into android/web
+scripts/prepare-android-web.sh
 ```
 
 `preBuild` runs the prepare script automatically.
 
-## Current Flip checkpoint, November 5, 2026
+## Current Android source and validation
 
-Private signed **1.0.5 (6)** is the latest artifact tested by this workstream.
+`version.properties` sets version **1.0.7 (8)**. The
+[November 12 validation](../play/validation.md#107-8-november-12-2026)
+records emulator tests for that version, including TalkBack, export and
+restoration. Physical-device and signed-build checks for 1.0.7 remain
+unverified in that record. The web source is separate and private, so a fresh
+public clone cannot build Android without access to it.
+
+## Historical Flip checkpoint, November 5, 2026
+
+Private signed **1.0.5 (6)** was the artifact tested at this checkpoint.
 Its [restoration/focus receipt](../docs/flip-cover-accessibility-20261104.md#signed-candidate-and-native-keyboard-correction)
 records the exact APK, native saved-state restart, restored Lessons browser and
 Escape without a prior touch. Final physical unfold/refold remains pending;
@@ -97,3 +107,10 @@ The [guarded native restoration suite](../docs/native-restoration-emulator-20261
 now exercises real Activity recreation, native Escape without a prior touch,
 closed-state persistence and later-document writers using only synthetic emulator
 data. It does not close the physical fold or signed-release acceptance gates.
+
+## License
+
+The shell is MIT licensed; see [LICENSE](../LICENSE). The Gradle wrapper is
+Apache 2.0, and the bundled libraries retain their licenses in `notices/`.
+The separate web app is not covered by this repository's license. See
+[NOTICE.md](../NOTICE.md) for third-party details.

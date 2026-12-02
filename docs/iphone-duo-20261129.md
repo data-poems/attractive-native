@@ -1,6 +1,6 @@
 # iPhone Duo hang and layout fix, 29 November 2026
 
-A sweep of Luke's apps on io's iOS 27.2 Duo simulator found two faults in
+A sweep of my apps on an iOS 27.2 Duo simulator found two faults in
 Strangely Attractive (main at e317fa0, the source of the live 1.1.0):
 
 1. **Book pose:** launched partly open with the inner screen sideways, the
@@ -83,7 +83,7 @@ live on 16 November.
 - **Split only while the hinge is bent.** `detectsActiveFold` counts only
   active `.division` regions. Book and laptop poses get the split. Open flat,
   the inner display is one screen, so the attractor fills it with the original
-  bar, and the flat-open split Luke asked to drop is gone.
+  bar, and the flat-open split is gone.
 - **No fold padding.** `FoldClearance` is removed from the control pane and
   the telemetry overlay. The arrangement already keeps both panes off the
   fold, and the 13 November checks found it added no padding in any settled
@@ -139,9 +139,10 @@ with its Tune sheet.
 - **Restored inspector when open flat:** a launch over a scene saved with
   Tune open still shows the inspector, as before. That's Tune once, and the
   Tune button closes it. iPad likely does the same; not checked.
-- **Outer-screen bar (unchanged, cosmetic):** on the folded outer screen the
-  bar's background stops at the safe area, short of the camera column on the
-  right and above the home indicator, as it did before.
+- **Outer-screen bar (resolved 30 November):** the bar's background stopped
+  at the safe area, short of the camera column and above the home indicator.
+  Commits `9834ec2` and `14c20dd` extend the background to the bottom edge and
+  let the attractor use the full outer screen.
 - **3D camera reset:** bending the hinge or flattening it switches layouts and
   rebuilds the 3D view, so its camera angle resets. Before, unfolding and
   closing did that.

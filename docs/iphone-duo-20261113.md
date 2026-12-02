@@ -73,9 +73,10 @@ command. Inner-display screenshots come from
   the simulator or a phone.
 - **Launch flash:** on a cold launch the original layout shows for about half
   a second, until the first reserved-region query reports the fold.
-- **Blank equations (predates this change):** the LaTeX "System" lines in
-  Math render blank on iOS 27.2. It's the same in the iPhone Math sheet on
-  `main` at a477dfe.
+- **Blank equations (resolved 13 November):** the LaTeX "System" lines in
+  Math rendered blank on iOS 27.2, including the iPhone Math sheet at
+  `a477dfe`. Commit `d6682b9` sizes the lines from SwiftMath's intrinsic size;
+  the fix was included in 1.1.0 (16).
 - **Not checked:** VoiceOver order across the two panes. Reports say Apple's
   accessibility tools can't read Duo screens in Xcode, so this needs the
   phone.

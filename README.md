@@ -1,10 +1,9 @@
 # Strangely Attractive
 
-[![App Store](https://img.shields.io/badge/App_Store-iPhone_and_iPad-blue?style=flat-square)](https://apps.apple.com/us/app/strangely-attractive/id6780700164)
-[![Android download](https://img.shields.io/badge/Android-direct_download-34A853?style=flat-square)](https://dr.eamer.dev/downloads/apps/strangely-attractive/)
-[![F-Droid repository](https://img.shields.io/badge/F--Droid-LocalType_releases_repo-1976D2?style=flat-square)](https://dr.eamer.dev/downloads/fdroid/)
-[![Web](https://img.shields.io/badge/web-dr.eamer.dev-4ad7d1?style=flat-square)](https://dr.eamer.dev/datavis/attractive/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+[App Store](https://apps.apple.com/us/app/strangely-attractive/id6780700164) ·
+[Android download](https://dr.eamer.dev/downloads/apps/strangely-attractive/) ·
+[F-Droid repository](https://dr.eamer.dev/downloads/fdroid/) ·
+[Web app](https://dr.eamer.dev/attractive/)
 
 A strange-attractor visualizer. It draws the live trajectory of classic chaotic
 systems (Lorenz, Rössler, Aizawa, Thomas, Halvorsen and Chen on iOS) in a 2D
@@ -65,9 +64,15 @@ not link the package as a framework.
 
 ## Build the iOS app
 
-Requirements: macOS with Xcode (iOS 17 SDK or later) and
+Requirements: macOS with Xcode 27.2 (iOS 27.2 SDK) and
 [XcodeGen](https://github.com/yonaskolb/XcodeGen). The Xcode project is
 generated from `project.yml` and is not checked in.
+
+`Attractive/DuoLayout.swift` references iOS 27.1 APIs, so compilation needs
+an SDK that declares them. The iOS 17.0 deployment target in `project.yml`
+is the minimum runtime version, not the required SDK version. Availability
+guards keep the Duo APIs off older runtime paths; they do not let an older
+SDK compile those references.
 
 ```bash
 xcodegen generate
