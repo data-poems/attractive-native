@@ -44,3 +44,7 @@ dist/platforms/
 # release shelf, not in git history.
 artifacts/google-play/
 play/evidence/
+
+# Local working files
+/CLAUDE.md
+/docs/reviews/native-ui-session-browser-*.json

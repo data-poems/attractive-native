@@ -33,22 +33,13 @@ scripts/vendor-web-libs.sh   # three / rough / katex into attractive-web/vendor/
 
 `preBuild` runs the prepare script automatically.
 
-## Current Flip checkpoint, November 5, 2026
+## Cover displays
 
-Private signed **1.0.5 (6)** is the latest artifact tested by this workstream.
-Its [restoration/focus receipt](../docs/flip-cover-accessibility-20261104.md#signed-candidate-and-native-keyboard-correction)
-records the exact APK, native saved-state restart, restored Lessons browser and
-Escape without a prior touch. Final physical unfold/refold remains pending;
-TalkBack was skipped. Versioning comes from `version.properties`. This checkpoint
-is not a public Android release. Recheck installed identity before further tests.
-
-## Historical cover geometry checkpoint, November 4, 2026
-
-The local 1.0.2 (3) candidate adds a native safe viewport, a scrolling toolbar
-and reachable panel controls. The signed final build passed actual closed-cover
-launch and wide/tall/full resizing. Physical fold continuity and TalkBack remain
-unverified. See the [dated build and device evidence](../docs/flip-cover-20261104.md);
-this candidate has not been publicly released.
+The shell keeps the toolbar within the usable viewport. It can restore
+the Lessons browser after Android recreates the WebView. See the
+[layout notes](../docs/flip-cover-20261104.md) and
+[keyboard checks](../docs/flip-cover-accessibility-20261104.md#keyboard-checks).
+These tests leave TalkBack and physical fold continuity unverified.
 
 ## Build
 
